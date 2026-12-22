@@ -67,6 +67,11 @@ class TicketApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 404)
         self.assertEqual(response.json["error"]["code"], "not_found")
 
+    def test_untrusted_host_returns_stable_error_without_template_rendering(self):
+        response = self.client.get("/", base_url="https://untrusted.example")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn(b"not trusted", response.data)
+
 
 class TestSchedulingTests(unittest.TestCase):
     def setUp(self):

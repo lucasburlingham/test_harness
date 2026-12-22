@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 import pymysql
 from flask import Flask, jsonify, redirect, render_template, request, url_for
 from pymysql.cursors import DictCursor
-from werkzeug.exceptions import BadRequest, HTTPException
+from werkzeug.exceptions import BadRequest, HTTPException, SecurityError
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 import gitlab_client
@@ -419,6 +419,10 @@ def security_headers(response):
 
 @app.errorhandler(HTTPException)
 def handle_http_error(exc):
+    if isinstance(exc, SecurityError):
+        if request.path.startswith("/api/"):
+            return error_response(exc.code or 400, "untrusted_host", "The request Host header is not allowed.")
+        return exc.description, exc.code or 400, {"Content-Type": "text/plain; charset=utf-8"}
     return respond_error(exc.code or 500, exc.name.lower().replace(" ", "_"), exc.description)
 
 
