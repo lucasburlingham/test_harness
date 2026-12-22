@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laptop models</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='htmx.min.js') }}" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Laptop models</h1>
+      <nav aria-label="Sections"><a href="{{ url_for('index') }}">Back to tickets</a></nav>
+    </header>
+    {% if notice in ('created', 'updated', 'deleted') %}
+      <p class="notice success" role="status">Model {{ notice }}.</p>
+    {% endif %}
+    <section>
+      <p>Add the laptop models used by your team. Renaming a model updates associated report labels. A model used by a ticket or report cannot be deleted. Tickets targeting all models automatically include newly added models.</p>
+      <p>Save each row in place. Leaving the page discards unsaved edits.</p>
+      <div class="table-scroll">
+        <table>
+          <caption class="sr-only">Editable laptop models</caption>
+          <thead><tr><th scope="col">Model name</th><th scope="col">Actions</th></tr></thead>
+          <tbody>
+            {% for model in models %}
+              {% set value = draft if editing_id == model.model_id else model.name %}
+              {% set row_error = error if editing_id == model.model_id else none %}
+              {% include '_model_row.html' %}
+            {% endfor %}
+            <tr>
+              <td><input form="new-model" name="name" maxlength="255" value="{{ draft if editing_id is none else '' }}" aria-label="New model name" required></td>
+              <td>
+                <form id="new-model" method="post" action="{{ url_for('create_model_form') }}"><button type="submit">Add model</button></form>
+                {% if editing_id is none and error %}<p class="row-error" role="alert">{{ error }}</p>{% endif %}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

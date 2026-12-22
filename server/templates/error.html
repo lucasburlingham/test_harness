@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Request failed</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <section>
+      <h1>Request failed</h1>
+      <p role="alert">{{ message }}</p>
+      <a href="{{ url_for('index') }}">Back to tickets</a>
+    </section>
+  </main>
+</body>
+</html>

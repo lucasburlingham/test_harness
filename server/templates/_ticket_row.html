@@ -1,0 +1,40 @@
+{% set form_id = 'ticket-' ~ ticket.ticket_id %}
+<tr id="row-{{ form_id }}">
+  <th scope="row">{{ ticket.ticket_id }}</th>
+  <td>{{ ticket.date_time|epoch_datetime }}</td>
+  <td><input form="{{ form_id }}" name="title" maxlength="255" value="{{ values.title }}" aria-label="Title for ticket {{ ticket.ticket_id }}" required></td>
+  <td>
+    <fieldset><legend class="sr-only">Laptop models for ticket {{ ticket.ticket_id }}</legend>
+      <label class="choice"><input form="{{ form_id }}" type="checkbox" name="laptop_models" value="__all__"{% if values.all_models %} checked{% endif %}> All models</label>
+      {% for model in models %}<label class="choice"><input form="{{ form_id }}" type="checkbox" name="laptop_models" value="model:{{ model.name }}"{% if not values.all_models and model.name in values.laptop_models %} checked{% endif %}> {{ model.name }}</label>{% endfor %}
+    </fieldset>
+  </td>
+  <td>
+    <input form="{{ form_id }}" type="hidden" name="rendered_type" value="{{ values.type }}">
+    <select form="{{ form_id }}" name="type" aria-label="Type for ticket {{ ticket.ticket_id }}">
+      <option value="manual"{% if values.type == 'manual' %} selected{% endif %}>Manual</option>
+      <option value="auto"{% if values.type == 'auto' %} selected{% endif %}>Automated</option>
+    </select>
+  </td>
+  <td>
+    {% if values.type == 'auto' %}
+      <select form="{{ form_id }}" name="payload" aria-label="Script path for ticket {{ ticket.ticket_id }}">
+        <option value="">Select a script</option>
+        {% if values.payload and values.payload not in scripts %}<option value="{{ values.payload }}" selected>Existing: {{ values.payload }}</option>{% endif %}
+        {% for script in scripts %}<option value="{{ script }}"{% if values.payload == script %} selected{% endif %}>{{ script }}</option>{% endfor %}
+      </select>
+      {% if script_error %}<p class="row-error" role="alert">Script list unavailable: {{ script_error }}</p>{% endif %}
+    {% else %}
+      <textarea form="{{ form_id }}" name="payload" rows="3" aria-label="Instructions for ticket {{ ticket.ticket_id }}">{{ values.payload }}</textarea>
+    {% endif %}
+  </td>
+  <td><textarea form="{{ form_id }}" name="comments" rows="3" aria-label="Comments for ticket {{ ticket.ticket_id }}">{{ values.comments or '' }}</textarea></td>
+  <td>
+    <form id="{{ form_id }}" method="post" action="{{ url_for('update_ticket_form', ticket_id=ticket.ticket_id, q=query) }}" hx-put="{{ url_for('update_ticket', ticket_id=ticket.ticket_id) }}" hx-target="closest tr" hx-swap="outerHTML">
+      <button type="submit" formnovalidate>Save</button>
+      <a href="{{ url_for('confirm_delete_ticket', ticket_id=ticket.ticket_id) }}">Delete</a>
+    </form>
+    {% if saved %}<p class="row-status" role="status">Saved.</p>{% endif %}
+    {% for message in row_errors.values() %}<p class="row-error" role="alert">{{ message }}</p>{% endfor %}
+  </td>
+</tr>

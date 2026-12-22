@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ 'Edit' if test else 'Create' }} test</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <h1>{{ 'Edit' if test else 'Create' }} test</h1>
+    <nav><a href="{{ url_for('tests_page') }}">Back to tests</a></nav>
+    <section>
+      <p>Choose an image version and at least one ticket. A published test is discoverable only for models targeted by its tickets. Changes to a published test create a new revision.</p>
+      <form method="post" action="{{ url_for('update_test_form', test_id=test.test_id) if test else url_for('create_test_form') }}">
+        <label for="name">Test name</label>
+        <input id="name" name="name" maxlength="255" value="{{ draft.name }}" required>
+        {% if errors.name %}<p class="row-error" role="alert">{{ errors.name }}</p>{% endif %}
+        <label for="image-version">Image version</label>
+        <input id="image-version" name="image_version" maxlength="255" value="{{ draft.image_version }}" required>
+        {% if errors.image_version %}<p class="row-error" role="alert">{{ errors.image_version }}</p>{% endif %}
+        <fieldset>
+          <legend>Tickets</legend>
+          <p class="hint">Tickets run in ticket ID order. Manual tickets require a tester.</p>
+          {% for ticket in tickets %}
+            <label class="choice"><input type="checkbox" name="ticket_ids" value="{{ ticket.ticket_id }}"{% if ticket.ticket_id in draft.ticket_ids %} checked{% endif %}> #{{ ticket.ticket_id }} {{ ticket.title }} ({{ ticket.type }}; {{ 'all models' if ticket.all_models else ticket.laptop_models|join(', ') }})</label>
+          {% else %}
+            <p>No tickets exist. <a href="{{ url_for('index') }}">Create a ticket</a> first.</p>
+          {% endfor %}
+        </fieldset>
+        {% if errors.ticket_ids %}<p class="row-error" role="alert">{{ errors.ticket_ids }}</p>{% endif %}
+        <label class="choice"><input type="checkbox" name="enabled" value="1"{% if draft.enabled %} checked{% endif %}> Publish this test for client discovery</label>
+        <p><button type="submit">Save test</button> <a href="{{ url_for('tests_page') }}">Cancel</a></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

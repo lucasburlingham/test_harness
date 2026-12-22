@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Results dashboard - Laptop Test Harness</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Results dashboard</h1>
+      <nav aria-label="Sections">
+        <a href="{{ url_for('index') }}">Tickets</a>
+        <a href="{{ url_for('tests_page') }}">Manage tests</a>
+        <a href="{{ url_for('models_page') }}">Manage laptop models</a>
+        <a href="{{ url_for('scripts_page') }}">Manage scripts</a>
+      </nav>
+    </header>
+    <section aria-labelledby="results-title">
+      <h2 id="results-title">Test results</h2>
+      <p>Filter results by image version, laptop model and status. Titles are sorted within each image version.</p>
+      <form method="get" action="{{ url_for('results_page') }}">
+        <div class="result-filters">
+          <fieldset>
+            <legend>1. Image version</legend>
+            <p class="hint">None selected means all.</p>
+            {% for version in image_versions %}<label class="choice"><input type="checkbox" name="image_version" value="{{ version }}"{% if version in selected_images %} checked{% endif %}> {{ version }}</label>{% endfor %}
+          </fieldset>
+          <fieldset>
+            <legend>2. Laptop model</legend>
+            <p class="hint">None selected means all.</p>
+            {% for model in laptop_models %}<label class="choice"><input type="checkbox" name="laptop_model" value="{{ model }}"{% if model in selected_models %} checked{% endif %}> {{ model }}</label>{% endfor %}
+          </fieldset>
+          <fieldset>
+            <legend>3. Pass/Fail</legend>
+            <p class="hint">None selected means both.</p>
+            {% for value in ('PASS', 'FAIL') %}<label class="choice"><input type="checkbox" name="status" value="{{ value }}"{% if value in selected_statuses %} checked{% endif %}> {{ value }}</label>{% endfor %}
+          </fieldset>
+          <fieldset>
+            <legend>4. Title order</legend>
+            <label class="choice"><input type="checkbox" name="title_order" value="desc"{% if title_order == 'desc' %} checked{% endif %}> Reverse order (Z to A)</label>
+            <p class="hint">Default is A to Z.</p>
+          </fieldset>
+        </div>
+        <p><button type="submit">Apply filters</button> <a href="{{ url_for('results_page') }}">Clear filters</a></p>
+      </form>
+      <p>{{ reports|length }} results shown</p>
+      {% if reports %}
+        <div class="table-scroll">
+          <table class="results-table">
+            <caption class="sr-only">Test results grouped by image version</caption>
+            <thead>
+              <tr><th scope="col">Image version</th><th scope="col">Title</th><th scope="col">Laptop model</th><th scope="col">Status</th><th scope="col">Executed (UTC)</th><th scope="col">Tester</th><th scope="col">Details</th></tr>
+            </thead>
+            <tbody>
+              {% for report in reports %}
+                <tr>
+                  <td>{{ report.image_version }}</td>
+                  <th scope="row">{{ report.title }}</th>
+                  <td>{{ report.laptop_model }}</td>
+                  <td>{{ report.status }}</td>
+                  <td>{{ report.executed_at|epoch_datetime }}</td>
+                  <td>{{ report.executed_by }}</td>
+                  <td>Report #{{ report.report_id }}; ticket #{{ report.ticket_id }}{% if report.duration_sec is not none %}; {{ report.duration_sec }} seconds{% endif %}{% if report.exit_code is not none %}; exit code {{ report.exit_code }}{% endif %}{% if report.device_serial %}; device {{ report.device_serial }}{% endif %}{% if report.comments %}<br>{{ report.comments }}{% endif %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p>No results match these filters.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

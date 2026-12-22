@@ -1,0 +1,12 @@
+{% set form_id = 'model-' ~ model.model_id %}
+<tr id="row-{{ form_id }}">
+  <td><input form="{{ form_id }}" name="name" maxlength="255" value="{{ value }}" aria-label="Name for model {{ model.name }}" required></td>
+  <td>
+    <form id="{{ form_id }}" method="post" action="{{ url_for('update_model_form', model_id=model.model_id) }}" hx-put="{{ url_for('update_model_api', model_id=model.model_id) }}" hx-target="closest tr" hx-swap="outerHTML">
+      <button type="submit">Save</button>
+      <a href="{{ url_for('confirm_delete_model', model_id=model.model_id) }}">Delete</a>
+    </form>
+    {% if saved %}<p class="row-status" role="status">Saved.</p>{% endif %}
+    {% if row_error %}<p class="row-error" role="alert">{{ row_error }}</p>{% endif %}
+  </td>
+</tr>

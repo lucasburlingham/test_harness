@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laptop Test Harness</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='htmx.min.js') }}" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Laptop test harness</h1>
+      <nav aria-label="Sections">
+        <a href="#tickets">Tickets</a>
+        <a href="{{ url_for('tests_page') }}">Manage tests</a>
+        <a href="{{ url_for('models_page') }}">Manage laptop models</a>
+        <a href="{{ url_for('scripts_page') }}">Manage scripts</a>
+        <a href="{{ url_for('results_page') }}">Results dashboard</a>
+      </nav>
+    </header>
+    {% if notice in ('created', 'updated', 'deleted') %}
+      <p class="notice success" role="status">Ticket {{ notice }}.</p>
+    {% endif %}
+    <section id="tickets" aria-labelledby="tickets-title">
+      <h2 id="tickets-title">Tickets</h2>
+      <p>Edit cells and save each row in place. Filtering or leaving this page discards unsaved edits.</p>
+      <p class="hint">To change a ticket's type, choose the new type and select Save; then enter its instructions or select a script and save again. Switching type clears the previous instructions or path. Editing a ticket changes its associated report details.</p>
+      <p class="hint">Check one or more laptop models, or All models to include current and future models.</p>
+      {% if script_error %}<p class="notice error" role="alert">Script list unavailable: {{ script_error }}</p>{% endif %}
+      {% if not models %}<p>No laptop models are defined. <a href="{{ url_for('models_page') }}">Add a laptop model</a>; tickets targeting all models will include it.</p>{% endif %}
+      <form method="get" action="{{ url_for('index') }}">
+        <label for="filter">Filter tickets</label>
+        <input id="filter" type="search" name="q" value="{{ query }}" placeholder="Search model, type, or payload">
+        <button type="submit">Filter</button>
+        <a href="{{ url_for('index') }}">Clear filter</a>
+      </form>
+      <p>{{ tickets|length }} tickets shown</p>
+      <div class="table-scroll">
+        <table class="ticket-table">
+          <caption class="sr-only">Editable ticket table</caption>
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Created (UTC)</th>
+              <th scope="col">Title</th>
+              <th scope="col">Laptop models</th>
+              <th scope="col">Type</th>
+              <th scope="col">Instructions or script path</th>
+              <th scope="col">Comments (optional)</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ticket in tickets %}
+              {% set values = draft if editing_id == ticket.ticket_id and draft is not none else ticket %}
+              {% set row_errors = errors if editing_id == ticket.ticket_id else {} %}
+              {% include '_ticket_row.html' %}
+            {% endfor %}
+            {% set values = draft if editing_id is none and draft is not none else {'title': '', 'laptop_models': [], 'all_models': false, 'type': new_type if new_type in ('manual', 'auto') else 'manual', 'payload': '', 'comments': ''} %}
+            <tr>
+              <th scope="row">New</th>
+              <td>Assigned on save</td>
+              <td><input form="new-ticket" name="title" maxlength="255" value="{{ values.title }}" aria-label="Title for new ticket" required></td>
+              <td>
+                <fieldset><legend class="sr-only">Laptop models for new ticket</legend>
+                  <label class="choice"><input form="new-ticket" type="checkbox" name="laptop_models" value="__all__"{% if values.all_models %} checked{% endif %}> All models</label>
+                  {% for model in models %}<label class="choice"><input form="new-ticket" type="checkbox" name="laptop_models" value="model:{{ model.name }}"{% if not values.all_models and model.name in values.laptop_models %} checked{% endif %}> {{ model.name }}</label>{% endfor %}
+                </fieldset>
+              </td>
+              <td>
+                <input form="new-ticket" type="hidden" name="rendered_type" value="{{ values.type }}">
+                <select form="new-ticket" name="type" aria-label="Type for new ticket">
+                  <option value="manual"{% if values.type == 'manual' %} selected{% endif %}>Manual</option>
+                  <option value="auto"{% if values.type == 'auto' %} selected{% endif %}>Automated</option>
+                </select>
+              </td>
+              <td>
+                {% if values.type == 'auto' %}
+                  <select form="new-ticket" name="payload" aria-label="Script path for new ticket">
+                    <option value="">Select a script</option>
+                    {% if values.payload and values.payload not in scripts %}<option value="{{ values.payload }}" selected>Existing: {{ values.payload }}</option>{% endif %}
+                    {% for script in scripts %}<option value="{{ script }}"{% if values.payload == script %} selected{% endif %}>{{ script }}</option>{% endfor %}
+                  </select>
+                {% else %}
+                  <textarea form="new-ticket" name="payload" rows="3" aria-label="Instructions for new ticket" required>{{ values.payload }}</textarea>
+                {% endif %}
+              </td>
+              <td><textarea form="new-ticket" name="comments" rows="3" aria-label="Comments for new ticket">{{ values.comments or '' }}</textarea></td>
+              <td>
+                <form id="new-ticket" method="post" action="{{ url_for('create_ticket_form', q=query) }}"><button type="submit" formnovalidate>Add ticket</button></form>
+                {% if editing_id is none %}
+                  {% for message in errors.values() %}<p class="row-error" role="alert">{{ message }}</p>{% endfor %}
+                {% endif %}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

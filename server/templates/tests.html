@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage tests</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Manage tests</h1>
+      <nav aria-label="Sections">
+        <a href="{{ url_for('index') }}">Tickets</a>
+        <a href="{{ url_for('results_page') }}">Results dashboard</a>
+        <a href="{{ url_for('new_test_page') }}">Create test</a>
+      </nav>
+    </header>
+    {% if notice in ('created', 'updated', 'deleted', 'publish', 'pause', 'rerun') %}
+      <p class="notice success" role="status">Test {{ {'publish': 'published', 'pause': 'paused', 'rerun': 'republished'}.get(notice, notice) }}.</p>
+    {% endif %}
+    <section>
+      <h2>Published and draft tests</h2>
+      <p>A test groups tickets for one image version. Published tests appear in client discovery; drafts do not. Each client receives only tickets targeting its model. Manual tickets require a human tester.</p>
+      <p>Publishing or requesting a rerun creates a new revision. Editing a test or its applicable tickets also changes the revision; clients should handle each revision once.</p>
+      <p><a href="{{ url_for('new_test_page') }}">Create a test</a></p>
+      {% for test in tests %}
+        <article class="test-card">
+          <h3>{{ test.name }} <small>(#{{ test.test_id }})</small></h3>
+          <p><strong>Image:</strong> {{ test.image_version }} &middot; <strong>Status:</strong> {{ 'Published' if test.enabled else 'Draft / paused' }}</p>
+          <p><strong>Models:</strong> {% if test.targets %}{{ test.targets|map(attribute='laptop_model')|join(', ') }}{% else %}None currently match the selected tickets.{% endif %}</p>
+          <p><strong>Tickets:</strong> {% for ticket in test.tickets %}#{{ ticket.ticket_id }} {{ ticket.title }}{% if not loop.last %}; {% endif %}{% else %}None{% endfor %}</p>
+          <div class="actions">
+            <a href="{{ url_for('edit_test_page', test_id=test.test_id) }}">Edit</a>
+            <form method="post" action="{{ url_for('set_test_state', test_id=test.test_id) }}">
+              <button type="submit" name="action" value="{{ 'pause' if test.enabled else 'publish' }}">{{ 'Pause' if test.enabled else 'Publish' }}</button>
+            </form>
+            {% if test.enabled %}
+              <form method="post" action="{{ url_for('set_test_state', test_id=test.test_id) }}"><button type="submit" name="action" value="rerun" class="secondary">Request rerun</button></form>
+            {% endif %}
+            <a href="{{ url_for('confirm_delete_test', test_id=test.test_id) }}">Delete</a>
+          </div>
+        </article>
+      {% else %}
+        <p>No tests have been created yet.</p>
+      {% endfor %}
+    </section>
+  </main>
+</body>
+</html>

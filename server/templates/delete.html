@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delete ticket</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <section>
+      <h1>Delete ticket #{{ ticket.ticket_id }}?</h1>
+      <p>Models: {{ 'All models' if ticket.all_models else ticket.laptop_models|join(', ') }}</p>
+      <p>Tickets used by tests or reports cannot be deleted.</p>
+      <form method="post" action="{{ url_for('delete_ticket_form', ticket_id=ticket.ticket_id) }}">
+        <button type="submit">Delete ticket</button>
+        <a href="{{ url_for('index') }}">Cancel</a>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

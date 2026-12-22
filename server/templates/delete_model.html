@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delete laptop model</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <section>
+      <h1>Delete model {{ model.name }}?</h1>
+      <p>Models used by tickets or reports cannot be deleted.</p>
+      <form method="post" action="{{ url_for('delete_model_form', model_id=model.model_id) }}">
+        <button type="submit">Delete model</button>
+        <a href="{{ url_for('models_page') }}">Cancel</a>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

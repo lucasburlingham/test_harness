@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PowerShell scripts</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <h1>PowerShell scripts</h1>
+    <nav><a href="{{ url_for('index') }}">Back to tickets</a></nav>
+    {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+    {% if path and commit %}
+      <p class="notice success" role="status">Committed script path: <code>{{ path }}</code><br>Commit: <code>{{ commit }}</code></p>
+    {% endif %}
+    <section>
+      <h2>Upload a script</h2>
+      <form method="post" enctype="multipart/form-data" action="{{ url_for('create_script_form') }}">
+        <input type="hidden" name="mode" value="upload">
+        <label for="file">PowerShell file (.ps1, up to 1 MiB)</label>
+        <input id="file" type="file" name="file" accept=".ps1" required>
+        <button type="submit">Commit uploaded script</button>
+      </form>
+    </section>
+    <section>
+      <h2>Create a script</h2>
+      <form method="post" action="{{ url_for('create_script_form') }}">
+        <input type="hidden" name="mode" value="create">
+        <label for="filename">Filename (.ps1)</label>
+        <input id="filename" name="filename" value="{{ filename or '' }}" required>
+        <label for="content">Script content</label>
+        <textarea id="content" name="content" rows="12" required>{{ content or '' }}</textarea>
+        <button type="submit">Commit new script</button>
+      </form>
+    </section>
+    <section>
+      <h2>Available scripts</h2>
+      {% if scripts %}<ul>{% for script in scripts %}<li><code>{{ script }}</code></li>{% endfor %}</ul>
+      {% elif not error %}<p>No scripts found.</p>{% endif %}
+    </section>
+  </main>
+</body>
+</html>

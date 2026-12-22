@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delete test</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <section>
+      <h1>Delete test #{{ test.test_id }}?</h1>
+      <p>{{ test.name }} ({{ test.image_version }}) will no longer be available to clients. Tickets and reports will not be deleted.</p>
+      <form method="post" action="{{ url_for('delete_test_form', test_id=test.test_id) }}">
+        <button type="submit">Delete test</button>
+        <a href="{{ url_for('tests_page') }}">Cancel</a>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
